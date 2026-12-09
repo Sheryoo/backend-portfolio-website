@@ -183,7 +183,6 @@ function ContactForm() {
       }
 
       await emailjs.send(serviceId, templateId, {
-        to_email: profile.email,
         from_name: senderName,
         from_email: senderEmail,
         reply_to: senderEmail,
