@@ -1,8 +1,9 @@
 'use client'
 
 import Image from 'next/image'
+import emailjs from '@emailjs/browser'
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, Braces, BriefcaseBusiness, Check, ChevronDown, Code2, Database, Globe2, Layers3, Mail, Menu, Network, Send, Server, X } from 'lucide-react'
 import { experiences, principles, profile, repositories, skillGroups } from '@/lib/portfolio-data'
 
@@ -153,25 +154,52 @@ function Language({ name, level, value }: { name: string; level: string; value: 
 function ContactForm() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
   const [message, setMessage] = useState('')
+  const emailjsInitialized = useRef(false)
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setStatus('sending')
-    setMessage('')
+    if (status === 'sending') return
+
+    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID
+    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID
+    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
+    if (!serviceId || !templateId || !publicKey) {
+      setStatus('error')
+      setMessage('Email delivery is not configured yet. Please email me directly.')
+      return
+    }
+
     const form = event.currentTarget
     const formData = new FormData(form)
-    const payload = Object.fromEntries(formData.entries())
+    const senderName = String(formData.get('name') ?? '')
+    const senderEmail = String(formData.get('email') ?? '')
+    setStatus('sending')
+    setMessage('')
+
     try {
-      const response = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      const result = await response.json()
-      if (!response.ok) throw new Error(result.error || 'Message could not be sent.')
+      if (!emailjsInitialized.current) {
+        emailjs.init({ publicKey, limitRate: { id: 'portfolio-contact', throttle: 10000 } })
+        emailjsInitialized.current = true
+      }
+
+      await emailjs.send(serviceId, templateId, {
+        to_email: profile.email,
+        from_name: senderName,
+        from_email: senderEmail,
+        reply_to: senderEmail,
+        subject: String(formData.get('subject') ?? ''),
+        message: String(formData.get('message') ?? ''),
+      })
+
       setStatus('success')
       setMessage('Your message has been sent. Thanks for reaching out.')
       form.reset()
-    } catch (error) {
+    } catch {
       setStatus('error')
-      setMessage(error instanceof Error ? error.message : 'Message could not be sent. Please email me directly.')
+      setMessage('Your message could not be sent right now. Please email me directly.')
     }
   }
+
   return <form className="contact-form" onSubmit={handleSubmit}>
     <div className="form-top"><span>WRITE A NOTE</span><span>REPLY DIRECTLY BY EMAIL</span></div>
     <label>Name<input name="name" autoComplete="name" placeholder="Your name" required minLength={2} maxLength={100} /></label>
