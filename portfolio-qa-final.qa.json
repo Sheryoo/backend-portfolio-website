@@ -1,0 +1,45 @@
+{
+  "summary": "The portfolio loads without horizontal overflow at mobile and tablet widths. Its mobile navigation and skills selector work; the contact form reports the missing delivery configuration instead of claiming success.",
+  "groups": [
+    {
+      "title": "Responsive layout and navigation",
+      "checks": [
+        {
+          "label": "The page fits the 375-pixel mobile viewport.",
+          "status": "passed",
+          "startSeconds": 0.0,
+          "endSeconds": 0.1
+        },
+        {
+          "label": "The mobile menu opens and exposes its expanded state.",
+          "status": "passed",
+          "startSeconds": 5.0,
+          "endSeconds": 5.2
+        },
+        {
+          "label": "The 768-pixel layout keeps navigation visible and fits the viewport.",
+          "status": "passed",
+          "startSeconds": 5.2,
+          "endSeconds": 16.3
+        }
+      ]
+    },
+    {
+      "title": "Interactive features",
+      "checks": [
+        {
+          "label": "Selecting Backend updates the active skills panel.",
+          "status": "passed",
+          "startSeconds": 21.6,
+          "endSeconds": 21.8
+        },
+        {
+          "label": "The contact form clearly reports that delivery is not configured.",
+          "status": "passed",
+          "startSeconds": 29.8,
+          "endSeconds": 30.1
+        }
+      ]
+    }
+  ]
+}
